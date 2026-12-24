@@ -21,13 +21,35 @@ Exit codes: `0` VALID · `2` INVALID · `3` other state · `4` transport/usage e
 
 ## Install
 
-- **Any skills-compatible agent** — copy this directory into the agent's skills folder.
-  - Gemini CLI / Antigravity CLI: `~/.gemini/skills/csoai-verify/`
-  - Antigravity App/IDE: use the surface's documented skills directory.
+The Agent Skills package directory must match the `name: csoai-verify` in
+[`SKILL.md`](SKILL.md). Clone into that directory explicitly:
+
+```bash
+git clone https://github.com/Council-of-AI-CSOAI-org/csoai-skill-gspc-verify.git csoai-verify
+cd csoai-verify
+```
+
+Copy the `csoai-verify` directory into your host's documented skills directory.
+For Gemini CLI / Antigravity CLI, the destination is `~/.gemini/skills/csoai-verify/`.
+See the [Agent Skills name requirement](https://agentskills.io/specification#name-field).
 - **MCP clients** — no skill needed: register `https://councilof.ai/mcp` (streamable HTTP, no auth) and use the
   GSPC tools directly.
 - **DeepSeek Harness** — MCP row `@deepseek-ai/dsh-mcp-client` with `serverName: csoai`,
   `transport: streamable-http`, `url: https://councilof.ai/mcp`.
+
+## Verify the installation
+
+From inside `csoai-verify`, run both public fixtures against the Council verifier:
+
+```bash
+python3 scripts/verify.py fixtures/card-valid.json
+python3 scripts/verify.py fixtures/card-tampered.json
+```
+
+The intact card should return `VALID` (exit 0). The tampered card should return
+`INVALID` (exit 2), with `preimage_mismatch` and `signature_invalid` in its reasons.
+Record your host version, the checkout revision, each `sha256_sent` and the observed
+state. The fixture outcome reflects the service response at the time of your replay.
 
 ## Method and limits
 
